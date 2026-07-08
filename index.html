@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>族谱册管理</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="族谱册列表">
+        <div class="brand">
+          <div class="seal" aria-hidden="true">谱</div>
+          <div>
+            <h1>族谱册</h1>
+            <p>多姓氏家族档案</p>
+          </div>
+        </div>
+
+        <button class="primary-action" id="addBookBtn" type="button">新增族谱</button>
+
+        <label class="search-box">
+          <span>查找族谱</span>
+          <input id="bookSearch" type="search" placeholder="输入姓氏或堂号" autocomplete="off" />
+        </label>
+
+        <div class="book-list" id="bookList"></div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="bookMeta">族谱</p>
+            <h2 id="bookTitle">选择一本族谱</h2>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-button" id="editBookBtn" type="button">编辑族谱</button>
+            <button class="ghost-button" id="manageGenerationsBtn" type="button">管理辈分</button>
+            <button class="danger-button" id="deleteBookBtn" type="button">删除族谱</button>
+            <button class="primary-action compact" id="addMemberBtn" type="button">新增成员</button>
+          </div>
+        </header>
+
+        <section class="tools-row" aria-label="查询与视图工具">
+          <label class="search-box member-search">
+            <span>查找成员</span>
+            <input id="memberSearch" type="search" placeholder="姓名、辈分、简介关键词" autocomplete="off" />
+          </label>
+          <div class="view-note" id="viewNote"></div>
+        </section>
+
+        <section class="content-grid">
+          <div class="tree-panel" aria-label="族谱树">
+            <div class="tree-scroll" id="treeRoot"></div>
+          </div>
+
+          <aside class="detail-panel" id="detailPanel" aria-label="成员详情">
+            <div class="empty-detail">
+              <p>点击树中的姓名查看详情。</p>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="bookDialog">
+      <form method="dialog" class="dialog-card" id="bookForm">
+        <div class="dialog-head">
+          <h3 id="bookDialogTitle">新增族谱</h3>
+          <button class="icon-button" type="button" data-close-dialog aria-label="关闭">x</button>
+        </div>
+        <input type="hidden" id="bookId" />
+        <label>
+          <span>姓氏</span>
+          <input id="surname" required maxlength="12" placeholder="如：李" />
+        </label>
+        <label>
+          <span>堂号或分支</span>
+          <input id="branch" maxlength="32" placeholder="如：陇西堂" />
+        </label>
+        <label>
+          <span>备注</span>
+          <textarea id="bookDescription" rows="3" placeholder="迁徙、地域、修谱说明"></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button class="ghost-button" type="button" data-close-dialog>取消</button>
+          <button class="primary-action compact" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="memberDialog">
+      <form method="dialog" class="dialog-card member-form" id="memberForm">
+        <div class="dialog-head">
+          <h3 id="memberDialogTitle">新增成员</h3>
+          <button class="icon-button" type="button" data-close-dialog aria-label="关闭">x</button>
+        </div>
+        <input type="hidden" id="memberId" />
+        <input type="hidden" id="spouseOfId" />
+        <div class="form-grid">
+          <label>
+            <span>姓名</span>
+            <input id="memberName" required maxlength="24" placeholder="如：李承德" />
+          </label>
+          <label>
+            <span>辈分</span>
+            <select id="generationId"></select>
+          </label>
+          <label>
+            <span>性别</span>
+            <select id="gender">
+              <option value="男">男</option>
+              <option value="女">女</option>
+              <option value="其他">其他</option>
+            </select>
+          </label>
+          <label>
+            <span>出生日期</span>
+            <input id="birthDate" type="date" />
+          </label>
+          <label>
+            <span>父级成员</span>
+            <select id="parentId"></select>
+          </label>
+          <label>
+            <span>配偶关系</span>
+            <input id="spouseSearch" type="search" placeholder="输入姓名、生日、辈分搜索" autocomplete="off" />
+            <select id="spouseId"></select>
+          </label>
+          <label>
+            <span>排序</span>
+            <input id="sortOrder" type="number" min="0" step="1" value="0" />
+          </label>
+        </div>
+        <label>
+          <span>个人图片或图片集</span>
+          <textarea id="photos" rows="3" placeholder="每行一个图片地址。没有图片时留空"></textarea>
+        </label>
+        <label>
+          <span>上传图片</span>
+          <input id="photoFiles" type="file" accept="image/*" multiple />
+        </label>
+        <label class="check-row" id="keepUploadedRow" hidden>
+          <input id="keepUploadedPhotos" type="checkbox" checked />
+          <span>保留已有上传图片</span>
+        </label>
+        <label>
+          <span>个人简介</span>
+          <textarea id="bio" rows="5" placeholder="生平、迁居、职业、家训、事迹等"></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button class="ghost-button" type="button" data-close-dialog>取消</button>
+          <button class="primary-action compact" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="generationDialog">
+      <form method="dialog" class="dialog-card" id="generationForm">
+        <div class="dialog-head">
+          <h3>管理辈分</h3>
+          <button class="icon-button" type="button" data-close-dialog aria-label="关闭">x</button>
+        </div>
+        <div class="generation-editor" id="generationEditor"></div>
+        <div class="inline-form">
+          <label>
+            <span>辈分名称</span>
+            <input id="newGenerationName" maxlength="16" placeholder="如：承字辈" />
+          </label>
+          <label>
+            <span>排序</span>
+            <input id="newGenerationOrder" type="number" min="1" step="1" value="1" />
+          </label>
+          <button class="primary-action compact" id="addGenerationBtn" type="button">添加辈分</button>
+        </div>
+        <div class="dialog-actions">
+          <button class="ghost-button" type="button" data-close-dialog>关闭</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
